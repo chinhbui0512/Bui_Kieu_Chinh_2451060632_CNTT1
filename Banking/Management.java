@@ -195,4 +195,21 @@ public class Management implements IManagement {
             System.out.println("Lỗi khi đọc file văn bản: " + e.getMessage());
         }
     }
+
+// --- CÁC PHƯƠNG THỨC HỖ TRỢ CHO GIAO DIỆN SWING (TH4) ---
+    public List<NganHang> getDanhSach() {
+        return danhSach;
+    }
+
+    public void themNganHang(NganHang nh) {
+        danhSach.add(nh);
+    }
+
+    public boolean xoaNganHang(String maNH) {
+        return danhSach.removeIf(nh -> nh.getMaNH().equalsIgnoreCase(maNH.trim()));
+    }
+
+    public void xoaTatCa() {
+        danhSach.clear();
+    }
 }
