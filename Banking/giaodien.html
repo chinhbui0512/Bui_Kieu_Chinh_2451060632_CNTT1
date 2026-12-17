@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản Lý Hệ Thống Ngân Hàng</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: Arial, Helvetica, sans-serif;
+        background-color: #ffffff;
+        color: #000000;
+        padding: 20px;
+      }
+
+      .window {
+        max-width: 1180px;
+        margin: 0 auto;
+        border: 1.5px solid #000000;
+        background-color: #ffffff;
+      }
+
+      /* Thanh tiêu đề cửa sổ */
+      .title-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 16px;
+        border-bottom: 1.5px solid #000000;
+        font-size: 16px;
+      }
+
+      .window-controls {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        user-select: none;
+      }
+
+      .win-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 14px;
+        height: 14px;
+        font-size: 16px;
+        line-height: 1;
+      }
+
+      .win-icon.minimize {
+        width: 12px;
+        height: 0;
+        border-top: 1.5px solid #000000;
+      }
+
+      .win-icon.maximize {
+        width: 11px;
+        height: 11px;
+        border: 1.5px solid #000000;
+      }
+
+      /* Tiêu đề chính */
+      .main-header {
+        text-align: center;
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        padding: 26px 16px 24px;
+      }
+
+      /* Vùng nội dung 2 cột */
+      .content {
+        display: grid;
+        grid-template-columns: 36% 1fr;
+        gap: 24px;
+        padding: 0 24px;
+        align-items: stretch;
+      }
+
+      fieldset {
+        border: 1.5px solid #000000;
+        padding: 18px 20px 22px;
+        min-width: 0;
+        background-color: #ffffff;
+      }
+
+      legend {
+        font-size: 16px;
+        font-weight: 700;
+        padding: 0 8px;
+      }
+
+      /* Cột trái: Form thông tin */
+      .radio-group {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+        font-size: 14.5px;
+      }
+
+      .radio-option {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        cursor: pointer;
+      }
+
+      .radio-option input[type="radio"] {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 16px;
+        height: 16px;
+        border: 1.5px solid #000000;
+        border-radius: 50%;
+        background-color: #ffffff;
+        position: relative;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .radio-option input[type="radio"]:checked::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #000000;
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: 165px 1fr;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+        font-size: 14.5px;
+      }
+
+      .form-row:last-child {
+        margin-bottom: 0;
+      }
+
+      input[type="text"] {
+        width: 100%;
+        height: 34px;
+        border: 1.5px solid #000000;
+        background-color: #ffffff;
+        color: #000000;
+        padding: 0 8px;
+        font-size: 14px;
+        font-family: inherit;
+        outline: none;
+      }
+
+      input[type="text"]::placeholder {
+        color: #777777;
+        font-style: italic;
+      }
+
+      input[type="text"]:focus {
+        background-color: #f7f7f7;
+      }
+
+      /* Cột phải: Danh sách & Bảng */
+      .interest-bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+        font-size: 14.5px;
+      }
+
+      .interest-bar input[type="text"] {
+        width: 125px;
+      }
+
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+
+      th,
+      td {
+        border: 1.5px solid #000000;
+        padding: 5px 7px;
+        height: 30px;
+        text-align: left;
+        vertical-align: middle;
+      }
+
+      th {
+        font-weight: 700;
+        text-align: center;
+        white-space: nowrap;
+      }
+
+      tbody tr.has-data {
+        cursor: pointer;
+      }
+
+      tbody tr.has-data:hover {
+        background-color: #f2f2f2;
+      }
+
+      /* Nút bấm */
+      button {
+        border: 1.5px solid #000000;
+        background-color: #ffffff;
+        color: #000000;
+        padding: 7px 18px;
+        height: 34px;
+        font-size: 14.5px;
+        font-family: inherit;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      button:hover {
+        background-color: #f0f0f0;
+      }
+
+      button:active {
+        background-color: #e0e0e0;
+      }
+
+      .bottom-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        padding: 26px 24px 28px;
+      }
+
+      .btn-row {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 18px;
+      }
+
+      /* Responsive khi thu hẹp cửa sổ */
+      @media (max-width: 960px) {
+        .content {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="window">
+      <div class="title-bar">
+        <span>Quản Lý Hệ Thống Ngân Hàng</span>
+        <div class="window-controls" aria-hidden="true">
+          <span class="win-icon minimize"></span>
+          <span class="win-icon maximize"></span>
+          <span class="win-icon">×</span>
+        </div>
+      </div>
+
+      <h1 class="main-header">CHƯƠNG TRÌNH QUẢN LÝ NGÂN HÀNG</h1>
+
+      <div class="content">
+        <!-- Khung trái: Thông tin ngân hàng -->
+        <fieldset>
+          <legend>Thông tin ngân hàng</legend>
+
+          <div class="radio-group">
+            <label class="radio-option">
+              <input
+                type="radio"
+                name="loaiNH"
+                id="rdoNHTM"
+                value="NHTM"
+                checked
+              />
+              <span>Ngân hàng Thương mại</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="loaiNH" id="rdoNHNN" value="NHNN" />
+              <span>Ngân hàng Nhà nước</span>
+            </label>
+          </div>
+
+          <div class="form-row">
+            <label for="txtMaNH">Mã ngân hàng:</label>
+            <input type="text" id="txtMaNH" placeholder="VD: MB01" />
+          </div>
+
+          <div class="form-row">
+            <label for="txtTenNH">Tên ngân hàng:</label>
+            <input type="text" id="txtTenNH" placeholder="VD: MB Bank" />
+          </div>
+
+          <div class="form-row">
+            <label for="txtDiaChi">Địa chỉ:</label>
+            <input type="text" id="txtDiaChi" placeholder="VD: Hà Nội" />
+          </div>
+
+          <div class="form-row">
+            <label for="txtChiSo1" id="lblChiSo1">Lãi suất huy động (%):</label>
+            <input type="text" id="txtChiSo1" placeholder="VD: 5.6" />
+          </div>
+
+          <div class="form-row">
+            <label for="txtChiSo2" id="lblChiSo2">Số chi nhánh:</label>
+            <input type="text" id="txtChiSo2" placeholder="VD: 100" />
+          </div>
+        </fieldset>
+
+        <!-- Khung phải: Danh sách ngân hàng -->
+        <fieldset>
+          <legend>Danh sách ngân hàng</legend>
+
+          <div class="interest-bar">
+            <label for="txtVonMau">Mức vốn mẫu tính lãi (VNĐ):</label>
+            <input type="text" id="txtVonMau" value="100000000" />
+            <button type="button" id="btnTinhLai">Tính lại lãi</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>STT</th>
+                  <th>Loại NH</th>
+                  <th>Mã NH</th>
+                  <th>Tên Ngân Hàng</th>
+                  <th>Địa Chỉ</th>
+                  <th>Thông số riêng</th>
+                  <th>Tiền lãi 1 năm (VNĐ)</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyNganHang"></tbody>
+            </table>
+          </div>
+        </fieldset>
+      </div>
+
+      <!-- Cụm nút chức năng phía dưới -->
+      <div class="bottom-actions">
+        <div class="btn-row">
+          <button type="button" id="btnThem">Thêm ngân hàng</button>
+          <button type="button" id="btnXoa">Xóa theo mã</button>
+          <button type="button" id="btnLamMoi">Làm mới danh sách</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btnGhiNhiPhan">Ghi file nhị phân</button>
+          <button type="button" id="btnDocNhiPhan">Đọc file nhị phân</button>
+          <button type="button" id="btnGhiVanBan">Ghi file văn bản</button>
+          <button type="button" id="btnDocVanBan">Đọc file văn bản</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const MIN_ROWS = 7;
+      const KEY_BINARY = "nganhang_dat";
+      const KEY_TEXT = "nganhang_txt";
+
+      // Dữ liệu ví dụ sẵn để hiển thị ngay khi mở trang
+      let danhSach = [
+        {
+          loai: "NHTM",
+          maNH: "VCB01",
+          tenNH: "Vietcombank",
+          diaChi: "Hà Nội",
+          chiSo1: 5.5,
+          chiSo2: 120,
+        },
+        {
+          loai: "NHNN",
+          maNH: "SBV00",
+          tenNH: "NH Nhà nước VN",
+          diaChi: "Hà Nội",
+          chiSo1: 4.5,
+          chiSo2: 92.5,
+        },
+        {
+          loai: "NHTM",
+          maNH: "TCB02",
+          tenNH: "Techcombank",
+          diaChi: "TP.HCM",
+          chiSo1: 5.8,
+          chiSo2: 85,
+        },
+        {
+          loai: "NHTM",
+          maNH: "BIDV03",
+          tenNH: "BIDV",
+          diaChi: "Hà Nội",
+          chiSo1: 5.2,
+          chiSo2: 190,
+        },
+      ];
+
+      const rdoNHTM = document.getElementById("rdoNHTM");
+      const rdoNHNN = document.getElementById("rdoNHNN");
+      const lblChiSo1 = document.getElementById("lblChiSo1");
+      const lblChiSo2 = document.getElementById("lblChiSo2");
+      const txtMaNH = document.getElementById("txtMaNH");
+      const txtTenNH = document.getElementById("txtTenNH");
+      const txtDiaChi = document.getElementById("txtDiaChi");
+      const txtChiSo1 = document.getElementById("txtChiSo1");
+      const txtChiSo2 = document.getElementById("txtChiSo2");
+      const txtVonMau = document.getElementById("txtVonMau");
+      const tbody = document.getElementById("tbodyNganHang");
+
+      function capNhatNhanLoaiNH() {
+        if (rdoNHTM.checked) {
+          lblChiSo1.textContent = "Lãi suất huy động (%):";
+          lblChiSo2.textContent = "Số chi nhánh:";
+          txtMaNH.placeholder = "VD: MB01";
+          txtTenNH.placeholder = "VD: MB Bank";
+          txtDiaChi.placeholder = "VD: Hà Nội";
+          txtChiSo1.placeholder = "VD: 5.6";
+          txtChiSo2.placeholder = "VD: 100";
+        } else {
+          lblChiSo1.textContent = "Lãi suất cơ bản (%):";
+          lblChiSo2.textContent = "Dự trữ ngoại hối (tỷ USD):";
+          txtMaNH.placeholder = "VD: SBV01";
+          txtTenNH.placeholder = "VD: NHNN CN TP.HCM";
+          txtDiaChi.placeholder = "VD: TP.HCM";
+          txtChiSo1.placeholder = "VD: 4.5";
+          txtChiSo2.placeholder = "VD: 92.5";
+        }
+      }
+
+      function xoaTrangForm() {
+        txtMaNH.value = "";
+        txtTenNH.value = "";
+        txtDiaChi.value = "";
+        txtChiSo1.value = "";
+        txtChiSo2.value = "";
+        txtMaNH.focus();
+      }
+
+      function layVonMau() {
+        const val = Number(txtVonMau.value.trim());
+        if (txtVonMau.value.trim() === "" || Number.isNaN(val) || val < 0) {
+          alert("Mức vốn mẫu phải là số không âm! Tự động đặt về 100000000.");
+          txtVonMau.value = "100000000";
+          return 100000000;
+        }
+        return val;
+      }
+
+      function taoO(noiDung, canGiua = false) {
+        const td = document.createElement("td");
+        td.textContent = noiDung;
+        if (canGiua) td.style.textAlign = "center";
+        return td;
+      }
+
+      function hienThiLenBang() {
+        tbody.innerHTML = "";
+        const vonMau = layVonMau();
+
+        danhSach.forEach((nh, index) => {
+          const tr = document.createElement("tr");
+          tr.classList.add("has-data");
+
+          const isNHTM = nh.loai === "NHTM";
+          const tenLoai = isNHTM ? "Thương mại" : "Nhà nước";
+          const thongSo = isNHTM
+            ? `LS: ${nh.chiSo1}% | ${nh.chiSo2} CN`
+            : `LSCB: ${nh.chiSo1}% | Dự trữ: ${nh.chiSo2} tỷ$`;
+          const tienLai = vonMau * (nh.chiSo1 / 100);
+
+          tr.appendChild(taoO(String(index + 1), true));
+          tr.appendChild(taoO(tenLoai));
+          tr.appendChild(taoO(nh.maNH));
+          tr.appendChild(taoO(nh.tenNH));
+          tr.appendChild(taoO(nh.diaChi));
+          tr.appendChild(taoO(thongSo));
+          tr.appendChild(
+            taoO(
+              tienLai.toLocaleString("vi-VN", { maximumFractionDigits: 2 }),
+              true,
+            ),
+          );
+
+          tr.addEventListener("click", () => {
+            txtMaNH.value = nh.maNH;
+            txtTenNH.value = nh.tenNH;
+            txtDiaChi.value = nh.diaChi;
+            txtChiSo1.value = String(nh.chiSo1);
+            txtChiSo2.value = String(nh.chiSo2);
+            if (isNHTM) {
+              rdoNHTM.checked = true;
+            } else {
+              rdoNHNN.checked = true;
+            }
+            capNhatNhanLoaiNH();
+          });
+
+          tbody.appendChild(tr);
+        });
+
+        // Giữ tối thiểu 7 dòng hiển thị giống bản thiết kế gốc
+        const emptyRows = Math.max(0, MIN_ROWS - danhSach.length);
+        for (let i = 0; i < emptyRows; i++) {
+          const tr = document.createElement("tr");
+          for (let j = 0; j < 7; j++) {
+            tr.appendChild(taoO("\u00A0"));
+          }
+          tbody.appendChild(tr);
+        }
+      }
+
+      rdoNHTM.addEventListener("change", capNhatNhanLoaiNH);
+      rdoNHNN.addEventListener("change", capNhatNhanLoaiNH);
+
+      document.getElementById("btnThem").addEventListener("click", () => {
+        const maNH = txtMaNH.value.trim();
+        const tenNH = txtTenNH.value.trim();
+        const diaChi = txtDiaChi.value.trim();
+        const chiSo1 = Number(txtChiSo1.value.trim());
+        const chiSo2 = Number(txtChiSo2.value.trim());
+        const loai = rdoNHTM.checked ? "NHTM" : "NHNN";
+
+        if (!maNH || !tenNH || !diaChi) {
+          alert("Lỗi: Mã, tên ngân hàng và địa chỉ không được để trống!");
+          return;
+        }
+        if (
+          txtChiSo1.value.trim() === "" ||
+          Number.isNaN(chiSo1) ||
+          chiSo1 < 0 ||
+          chiSo1 > 100
+        ) {
+          alert("Lỗi: Lãi suất phải là số từ 0 đến 100!");
+          return;
+        }
+        if (loai === "NHTM") {
+          if (
+            txtChiSo2.value.trim() === "" ||
+            !Number.isInteger(chiSo2) ||
+            chiSo2 <= 0
+          ) {
+            alert("Lỗi: Số chi nhánh phải là số nguyên lớn hơn 0!");
+            return;
+          }
+        } else {
+          if (
+            txtChiSo2.value.trim() === "" ||
+            Number.isNaN(chiSo2) ||
+            chiSo2 < 0
+          ) {
+            alert("Lỗi: Dự trữ ngoại hối phải là số không âm!");
+            return;
+          }
+        }
+
+        danhSach.push({ loai, maNH, tenNH, diaChi, chiSo1, chiSo2 });
+        hienThiLenBang();
+        xoaTrangForm();
+        alert("Thêm ngân hàng thành công!");
+      });
+
+      document.getElementById("btnXoa").addEventListener("click", () => {
+        const maXoa =
+          txtMaNH.value.trim() || prompt("Nhập mã ngân hàng cần xóa:");
+        if (!maXoa || !maXoa.trim()) return;
+
+        const soLuongCu = danhSach.length;
+        danhSach = danhSach.filter(
+          (nh) => nh.maNH.toLowerCase() !== maXoa.trim().toLowerCase(),
+        );
+
+        if (danhSach.length < soLuongCu) {
+          hienThiLenBang();
+          xoaTrangForm();
+          alert("Đã xóa ngân hàng có mã: " + maXoa.trim());
+        } else {
+          alert("Không tìm thấy mã ngân hàng: " + maXoa.trim());
+        }
+      });
+
+      document.getElementById("btnLamMoi").addEventListener("click", () => {
+        if (confirm("Bạn có chắc muốn xóa toàn bộ danh sách hiện tại?")) {
+          danhSach = [];
+          hienThiLenBang();
+          xoaTrangForm();
+        }
+      });
+
+      document
+        .getElementById("btnTinhLai")
+        .addEventListener("click", hienThiLenBang);
+
+      // Mô phỏng Ghi / Đọc file nhị phân (.dat) qua localStorage
+      document.getElementById("btnGhiNhiPhan").addEventListener("click", () => {
+        localStorage.setItem(KEY_BINARY, JSON.stringify(danhSach));
+        alert("Đã ghi danh sách ra file nhị phân (mô phỏng: nganhang.dat)!");
+      });
+
+      document.getElementById("btnDocNhiPhan").addEventListener("click", () => {
+        const raw = localStorage.getItem(KEY_BINARY);
+        if (!raw) {
+          alert("Chưa có dữ liệu file nhị phân được lưu!");
+          return;
+        }
+        danhSach = JSON.parse(raw);
+        hienThiLenBang();
+        alert("Đã đọc danh sách từ file nhị phân (mô phỏng: nganhang.dat)!");
+      });
+
+      // Mô phỏng Ghi / Đọc file văn bản (.txt) theo định dạng dấu ';'
+      document.getElementById("btnGhiVanBan").addEventListener("click", () => {
+        const lines = danhSach.map(
+          (nh) =>
+            `${nh.loai};${nh.maNH};${nh.tenNH};${nh.diaChi};${nh.chiSo1};${nh.chiSo2}`,
+        );
+        localStorage.setItem(KEY_TEXT, lines.join("\n"));
+        alert("Đã ghi danh sách ra file văn bản (mô phỏng: nganhang.txt)!");
+      });
+
+      document.getElementById("btnDocVanBan").addEventListener("click", () => {
+        const raw = localStorage.getItem(KEY_TEXT);
+        if (raw === null) {
+          alert("Chưa có dữ liệu file văn bản được lưu!");
+          return;
+        }
+        const dsTam = [];
+        raw.split(/\r?\n/).forEach((line) => {
+          if (!line.trim()) return;
+          const parts = line.split(";");
+          if (
+            (parts[0] === "NHTM" || parts[0] === "NHNN") &&
+            parts.length === 6
+          ) {
+            dsTam.push({
+              loai: parts[0],
+              maNH: parts[1],
+              tenNH: parts[2],
+              diaChi: parts[3],
+              chiSo1: Number(parts[4]),
+              chiSo2: Number(parts[5]),
+            });
+          }
+        });
+        danhSach = dsTam;
+        hienThiLenBang();
+        alert("Đã đọc danh sách từ file văn bản (mô phỏng: nganhang.txt)!");
+      });
+
+      // Khởi tạo gợi ý mẫu và render bảng khi mở trang
+      capNhatNhanLoaiNH();
+      hienThiLenBang();
+    </script>
+  </body>
+</html>

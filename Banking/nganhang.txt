@@ -1,0 +1,2 @@
+NHTM;1;1;1;1.0;1
+NHTM;NH1;MB;270 nguyen lan;3.0;1
